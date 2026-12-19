@@ -1,0 +1,6 @@
+numpy==1.26.4
+scipy==1.17.1
+matplotlib==3.10.9
+tqdm==4.67.3
+causal-learn==0.1.4.5
+tigramite==5.2.10.1

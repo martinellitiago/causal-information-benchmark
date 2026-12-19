@@ -1,12 +1,25 @@
 Getting started
 ===============
 
-Install from the repository (Python 3.9+). Core generation requires only the
-standard library. Installation from a public package index is not offered.
+Install from the repository (Python 3.9+). The only dependency is NumPy.
+Installation from a public package index is not offered.
 
 .. code-block:: bash
 
    python -m pip install -e .
+
+Two classes
+-----------
+
+``Generators`` gathers every mechanism and ``Measures`` gathers every measure.
+
+>>> from causal_dynamics import Generators, Measures
+>>> model = Generators.discrete('parity', n_sources=3, noise=0.1)
+>>> measures = Measures(model.population())
+>>> round(measures.omega_d(), 3)
+-1.593
+
+The sections below use the individual model classes directly.
 
 Discrete IID example
 --------------------
@@ -55,9 +68,4 @@ Build this documentation
    python -m sphinx -W -b html docs/source generated/docs
    python -m sphinx -W -b doctest docs/source generated/doctest
 
-Open ``generated/docs/index.html``. To execute the standalone examples:
-
-.. code-block:: bash
-
-   python examples/discrete_parity.py
-   python examples/lagged_product.py
+Open ``generated/docs/index.html``.

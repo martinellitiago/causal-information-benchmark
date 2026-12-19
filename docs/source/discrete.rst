@@ -54,5 +54,4 @@ for Boolean rules. ``noise`` is the target-flip probability.
 * ``ground_truth()``: functional edges (source, target, lag=0).
 * ``diagnostics()``: all parent-subset CMIs and derived summaries.
 
-The example file is ``examples/discrete_parity.py``. These constructors define
-mechanisms; they do not infer parents from observational samples.
+These constructors define mechanisms; they do not infer parents from observational samples.

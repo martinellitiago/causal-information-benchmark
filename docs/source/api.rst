@@ -1,8 +1,20 @@
 API reference
 =============
 
+Main classes
+------------
+
+.. autoclass:: causal_dynamics.Generators
+   :members:
+
+.. autoclass:: causal_dynamics.Measures
+   :members:
+
 Discrete models
 ---------------
+
+.. autoclass:: causal_dynamics.generators.GibbsModel
+   :members:
 
 .. autoclass:: causal_dynamics.generators.DiscreteGenerator
    :members:

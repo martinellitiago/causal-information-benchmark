@@ -13,7 +13,7 @@ Causal Dynamics Generators
      <a class="omega-card" href="api.html"><strong>API reference</strong><span>Model constructors, sampling, population laws and functional ground truth.</span></a>
      <a class="omega-card" href="continuous.html"><strong>Continuous &amp; mixed roadmap</strong><span>The next model families, clearly separated from implemented functionality.</span></a>
    </div>
-   <div class="omega-status"><strong>Available now:</strong> discrete IID and discrete-time binary processes. Core generation uses the Python standard library. Continuous-state generation and sample-based CMI estimation are planned.</div>
+   <div class="omega-status"><strong>Available now:</strong> discrete IID and discrete-time binary processes. The library needs only NumPy. Continuous-state generation and sample-based CMI estimation are planned.</div>
 
 A small example
 ---------------

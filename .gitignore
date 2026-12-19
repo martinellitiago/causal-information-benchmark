@@ -6,5 +6,4 @@ generated/
 *.egg-info/
 build/
 dist/
-paper/figures/
-paper/results/*rerun*
+paper/output/

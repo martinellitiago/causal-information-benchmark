@@ -1,13 +1,88 @@
-"""Target-parent information diagnostics. Finite laws, bits, standard library.
+"""Information measures, in bits. ``Measures`` gathers them for one law.
 
-Omega_D compares endpoints; local faithfulness requires EVERY admissible
-parent/conditioning-set query. No aggregate sum certifies that requirement.
+The functions below the class accept any finite law and work with the standard
+library; ``audit`` tests every parent given every group of the others.
 """
+from __future__ import annotations
 import itertools
 import math
 from collections import defaultdict
+import numpy as np
 
 TOL = 1e-10
+
+
+class Measures:
+    """All information measures of one exact law, in bits.
+
+    Args:
+        law: An array from ``Generators`` or the output of ``model.population()``,
+            with binary variables and the target in the last position.
+    """
+
+    def __init__(self, law):
+        if not isinstance(law, np.ndarray):
+            pairs = list(law)
+            law = np.zeros((2,) * len(pairs[0][0]))
+            for state, p in pairs:
+                law[tuple(state)] += p
+        self.n = int(np.log2(law.size)) - 1
+        if self.n < 1 or law.size != 2 ** (self.n + 1):
+            raise ValueError("Expected at least one binary source and a binary target")
+        if law.min() < 0 or not math.isclose(law.sum(), 1, abs_tol=1e-9):
+            raise ValueError("The law must be nonnegative and sum to one")
+        self.tensor = law.reshape((2,) * (self.n + 1))
+        self.cache: dict[tuple[int, ...], float] = {(): 0.0}
+
+    def entropy(self, keep) -> float:
+        key = tuple(sorted(keep))
+        if key not in self.cache:
+            drop = tuple(i for i in range(self.n + 1) if i not in key)
+            marginal = self.tensor.sum(axis=drop) if drop else self.tensor
+            positive = marginal[marginal > 0]
+            self.cache[key] = float(-np.sum(positive * np.log2(positive)))
+        return self.cache[key]
+
+    def total(self) -> float:
+        """I(X1, ..., Xn; Y)."""
+        sources = range(self.n)
+        return (self.entropy(sources) + self.entropy((self.n,))
+                - self.entropy(range(self.n + 1)))
+
+    def conditional(self, i: int, given=()) -> float:
+        """I(Xi; Y | given)."""
+        z, y = tuple(given), self.n
+        return (self.entropy((i,) + z) + self.entropy((y,) + z)
+                - self.entropy((i, y) + z) - self.entropy(z))
+
+    def given_others(self, i: int, group=None) -> float:
+        """I(Xi; Y | the other sources of the group); all sources by default."""
+        group = range(self.n) if group is None else group
+        return self.conditional(i, [j for j in group if j != i])
+
+    def profile(self) -> np.ndarray:
+        """Sum of given_others over a group, averaged over groups of each size."""
+        return np.asarray([
+            np.mean([sum(self.given_others(i, group) for i in group)
+                     for group in itertools.combinations(range(self.n), size)])
+            for size in range(1, self.n + 1)
+        ])
+
+    def faithfulness(self) -> float:
+        """F: what each source says about Y on its own, summed over sources."""
+        return sum(self.conditional(i) for i in range(self.n))
+
+    def minimality(self) -> float:
+        """M: what each source adds once all the others are known, summed."""
+        return sum(self.given_others(i) for i in range(self.n))
+
+    def omega_d(self) -> float:
+        """Omega_D = F - M. Negative: synergy. Positive: redundancy."""
+        return self.faithfulness() - self.minimality()
+
+    def margin(self, parents=None) -> float:
+        """Smallest contribution of a true parent (all sources by default)."""
+        return min(self.given_others(i) for i in (range(self.n) if parents is None else parents))
 
 
 def cmi(law, source, target, conditioning=()):
